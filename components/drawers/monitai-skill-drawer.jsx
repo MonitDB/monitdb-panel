@@ -4,11 +4,14 @@ import { json } from '@codemirror/lang-json'
 import { dracula } from '@uiw/codemirror-theme-dracula'
 import CodeMirror from '@uiw/react-codemirror'
 import {
+  Alert,
   Button,
   Drawer,
   Form,
   Input,
+  InputNumber,
   message,
+  Popconfirm,
   Space,
   Spin,
   Switch,
@@ -29,12 +32,23 @@ const AiSkillDrawer = () => {
     loadingSkill,
     updateSkill,
     createSkill,
+    restoreSkill,
     selectedSkill,
   } = useAiSkillStore()
+
+  const handleRestore = async () => {
+    try {
+      await restoreSkill(query['aiskill-id'])
+      message.success('Default version restored')
+    } catch {
+      message.error('Could not restore the default version.')
+    }
+  }
 
   const open =
     query['aiskill-new'] === 'true' || query['aiskill-id'] !== undefined
   const isEdit = !query['aiskill-new'] && query['aiskill-id'] !== undefined
+  const isSeed = isEdit && selectedSkill?.isSeed
 
   const closeDrawer = () => {
     const newQuery = { ...query }
@@ -120,6 +134,24 @@ const AiSkillDrawer = () => {
       {!loadingSkill && (
         <>
           <div style={{ padding: '16px', flex: 1, overflowY: 'auto' }}>
+            {isSeed && selectedSkill?.seedUpdateAvailable && (
+              <Alert
+                type="warning"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="A newer default version of this skill exists"
+                description="This skill was edited here, so the update was not applied. Restore the default to get the new version (your edits are replaced)."
+              />
+            )}
+            {isSeed && selectedSkill?.seedRetired && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="This default skill was retired"
+                description="Another skill replaces it, so it stays disabled."
+              />
+            )}
             <Form layout="vertical" form={form}>
               <Form.Item
                 name="name"
@@ -149,7 +181,7 @@ const AiSkillDrawer = () => {
               <Typography.Title level={5}>Parameters (JSON)</Typography.Title>
               <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
                 {
-                  'Ex.: {"top":{"type":"integer","sqlType":"int","description":"qtde","default":20}}  — sqlType: ident | int | text'
+                  'Ex.: {"top":{"type":"integer","sqlType":"int","description":"qtde","default":20}}  — sqlType: ident | int | text | enum (with "enum":["a","b"])'
                 }
               </Typography.Paragraph>
               <Form.Item name="parameters" initialValue={'{}'}>
@@ -187,6 +219,33 @@ const AiSkillDrawer = () => {
                 />
               </Form.Item>
 
+              <Typography.Title level={5}>Where it runs</Typography.Title>
+              <Space size="large" wrap>
+                <Form.Item
+                  name="minMajorVersion"
+                  label="Minimum SQL Server version"
+                  extra="Major version: 11 = 2012, 13 = 2016, 15 = 2019. Empty = any."
+                >
+                  <InputNumber min={8} max={30} />
+                </Form.Item>
+                <Form.Item
+                  name="timeoutS"
+                  label="Timeout (seconds)"
+                  extra="How long the AI waits. Empty = 30."
+                >
+                  <InputNumber min={1} max={120} />
+                </Form.Item>
+                <Form.Item
+                  name="requiresAgent"
+                  label="Needs SQL Agent"
+                  valuePropName="checked"
+                  initialValue={false}
+                  extra="Express edition has no Agent."
+                >
+                  <Switch checkedChildren="Yes" unCheckedChildren="No" />
+                </Form.Item>
+              </Space>
+
               <Form.Item
                 name="enabled"
                 label="Enabled"
@@ -206,6 +265,16 @@ const AiSkillDrawer = () => {
             }}
           >
             <Space>
+              {isSeed && (
+                <Popconfirm
+                  title="Replace this skill with the default version?"
+                  okText="Restore"
+                  cancelText="Cancel"
+                  onConfirm={handleRestore}
+                >
+                  <Button>Restore default</Button>
+                </Popconfirm>
+              )}
               <Button onClick={closeDrawer}>Cancel</Button>
               <Button onClick={handleSubmit} type="primary" loading={loadingSkill}>
                 {isEdit ? 'Save' : 'Create'}

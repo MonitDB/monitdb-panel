@@ -64,7 +64,16 @@ const AiSkillsPage = () => {
       title: 'Skill',
       dataIndex: 'name',
       key: 'name',
-      render: (text) => <Tag color="blue">{text}</Tag>,
+      render: (text, record) => (
+        <>
+          <Tag color="blue">{text}</Tag>
+          {record.seedUpdateAvailable && <Tag color="orange">update available</Tag>}
+          {record.seedRetired && <Tag>retired</Tag>}
+          {record.isSeed && record.customized && !record.seedUpdateAvailable && (
+            <Tag color="purple">customized</Tag>
+          )}
+        </>
+      ),
     },
     {
       title: 'Description',

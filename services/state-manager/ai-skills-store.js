@@ -57,6 +57,21 @@ export const useAiSkillStore = create((set, get) => ({
     }
   },
 
+  // Contrato de skill (fase 2): repõe a versão padrão (semente) de uma skill.
+  restoreSkill: async (id) => {
+    set({ loadingSkill: true, error: null })
+    try {
+      const response = await apiV2().post(`/ai/skills/${id}/restore`)
+      set({ selectedSkill: response.data })
+      await get().fetchSkills()
+    } catch (error) {
+      set({ error })
+      throw error
+    } finally {
+      set({ loadingSkill: false })
+    }
+  },
+
   deleteSkill: async (id) => {
     try {
       await apiV2().delete(`/ai/skills/${id}`)
