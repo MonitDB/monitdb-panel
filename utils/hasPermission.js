@@ -55,6 +55,8 @@ export const FeatureFunction = {
   TOP_MEMORY_CLERKS: 1139,
   TOP_TABLES: 1140,
   DATA_OVERVIEW: 1141,
+  // 29/11/2026 — eventos do Windows (componente LTWEV1), ao lado do Error log; grants copiados da 1125.
+  WINDOWS_EVENTS: 1142,
   QUERY_WINDOWS_FOR_QUERY_EXECUTION: 1200,
   WHO_IS_ACTIVE: 1300,
   WHO_IS_ACTIVE_ON_SELECT: 1301,

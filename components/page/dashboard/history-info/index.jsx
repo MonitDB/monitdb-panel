@@ -21,6 +21,7 @@ import { Permissions } from './components/server-host-metrics'
 import ServerMetrics from './components/server-host-metrics/server-metrics'
 import SqlUserProcesses from './components/sql-user-processes'
 import Temppdb from './components/tempdb'
+import WindowsEvents from './components/windows-events'
 
 const HOUR = 60
 const DAY = 24 * HOUR
@@ -144,6 +145,10 @@ const HistoryInfo = ({ currentServer }) => {
 
         {hasPermission(user, FeatureFunction.ERROR_LOG, TypeGrant.READ) && (
           <ErrorLog currentServer={currentServer} />
+        )}
+
+        {hasPermission(user, FeatureFunction.WINDOWS_EVENTS, TypeGrant.READ) && (
+          <WindowsEvents currentServer={currentServer} />
         )}
       </div>
     </div>

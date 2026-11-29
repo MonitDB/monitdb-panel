@@ -72,6 +72,13 @@ const SingleDashboard = () => {
   hasPermission(user, FeatureFunction.ERROR_LOG, TypeGrant.READ) &&
     dashboardSections.push({ name: 'Error log', slug: 'error-log', index: 7 })
 
+  hasPermission(user, FeatureFunction.WINDOWS_EVENTS, TypeGrant.READ) &&
+    dashboardSections.push({
+      name: 'Windows events',
+      slug: 'windows-events',
+      index: 8,
+    })
+
   hasPermission(user, FeatureFunction.PERMISSIONS, TypeGrant.READ) &&
     dashboardSections.push({
       name: 'Permissions',
