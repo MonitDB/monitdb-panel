@@ -174,8 +174,39 @@ const AiConfigDrawer = () => {
                   <Select.Option value="llmstudio">LLM Studio</Select.Option>
                   <Select.Option value="azure">Azure</Select.Option>
                   <Select.Option value="copilot">GitHub Copilot</Select.Option>
+                  <Select.Option value="anthropic">Anthropic (Claude)</Select.Option>
                 </Select>
               </Form.Item>
+              {type === 'anthropic' && (
+                <Alert
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                  message="How to connect Anthropic (Claude)"
+                  description={
+                    <div style={{ fontSize: 12, lineHeight: 1.7 }}>
+                      Monit AI calls the Anthropic API directly. Fill it in like this:
+                      <ul style={{ margin: '8px 0', paddingLeft: 18 }}>
+                        <li>
+                          <b>URL:</b> <code>https://api.anthropic.com</code> (only change it
+                          if you use a proxy/gateway)
+                        </li>
+                        <li>
+                          <b>Model:</b> <code>claude-opus-5-5</code> (default if empty), or{' '}
+                          <code>claude-sonnet-5-5</code> for a cheaper option
+                        </li>
+                        <li>
+                          <b>Api Key:</b> an Anthropic API key from the Claude Console.
+                        </li>
+                      </ul>
+                      The key is validated on save and encrypted at rest. Every question is
+                      billed to the Anthropic account the key belongs to. Enabling this
+                      provider automatically disables the others; to go back to Copilot, just
+                      enable its config again.
+                    </div>
+                  }
+                />
+              )}
               {type === 'copilot' && (
                 <Alert
                   type="info"
